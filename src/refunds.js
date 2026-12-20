@@ -26,6 +26,10 @@ export class RefundService {
     }
 
     const order = await this.store.get(orderId);
+    if (order.status === "refunded") {
+      throw new Error(`Order ${orderId} is already refunded`);
+    }
+
     const remaining = order.amount - refundedTotal(order);
     if (amount > remaining) {
       throw new Error(`Cannot refund ${amount}: only ${remaining} left on order ${orderId}`);
