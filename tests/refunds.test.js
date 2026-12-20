@@ -38,7 +38,14 @@ test("refuses to refund twice", async () => {
     refunds: [{ id: "re_0", amount: 1200 }],
   });
 
-  await assert.rejects(() => service.refundPartial("ord_2", 100), /only 0 left/);
+  await assert.rejects(() => service.refundPartial("ord_2", 100), /already refunded/);
+});
+
+test("rejects a second refund on an order already marked refunded", async () => {
+  const { gateway, service } = await setup({ id: "ord_5", chargeId: "ch_5", amount: 2500, status: "refunded" });
+
+  await assert.rejects(() => service.refundOrder("ord_5"), /Order ord_5 is already refunded/);
+  assert.equal(gateway.calls.length, 0);
 });
 
 test("supports partial refunds", async () => {
